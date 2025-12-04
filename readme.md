@@ -37,11 +37,11 @@ Download the set of existing unmanaged users from Google Admin.
 ## Google Compute Engine (GCE) (Optional)
 
 If running this from  with service account permissions, ensure the service account has the correct scope:
-'https://www.googleapis.com/auth/cloud-identity.groups'. This should be the only scope that the service account needs, but it isn’t selectable via the Console…gcloud update command is below.
+'https://www.googleapis.com/auth/admin.directory.group'. This should be the only scope that the service account needs, but it isn’t selectable via the Console…gcloud update command is below.
 
 ```bash
 gcloud compute instances set-service-account [INSTANCE_NAME] \
-    --scopes='https://www.googleapis.com/auth/cloud-identity.groups' \
+    --scopes='https://www.googleapis.com/auth/admin.directory.group' \
     --service-account=[SERVICE_ACCOUNT_EMAIL] \
     --zone=[ZONE] \
     --project=[PROJECT_ID]
@@ -51,25 +51,31 @@ gcloud compute instances set-service-account [INSTANCE_NAME] \
 After installing the necessary requirements in `requirements.txt`
 
 The python script can be run in two ways:
-1) Create the group and leave it active
-    `python main.py -c [CUSTOMER_ID] -e [EMAIL]`
-1) Create the group and immediately delete the group
-    `python main.py -c [CUSTOMER_ID]  -e [EMAIL] --delete`
+1) Create the group
+    `python main.py -c [CUSTOMER_ID] -e [EMAIL] --action CREATE`
+1) Delete the group
+    `python main.py -c [CUSTOMER_ID] -e [EMAIL] --action DELETE`
 
-An example script below will iterate the previously downloaded `unmanaged_users.csv` file and execute Option #1 above
+An example script below will iterate the previously downloaded `unmanaged_users.csv` file and execute Option #1 and #2 from above.
 
 ```bash
+#!/bin/bash
+
 CUSTOMER_ID=[Cloud Identity ID e.g. C1234abcd]
 PROJECT_ID=[Project ID]
-
-gcloud config set project ${PROJECT_ID}
 
 while IFS=, read -r email rest; do
     if [[ "$email" == "User email [Required]" ]]; then
         continue
     fi
-    python main.py -c "$CUSTOMER_ID"  -e "$email" --delete
+    python main.py -c "$CUSTOMER_ID" -e "$email" --action CREATE
+    python main.py -c "$CUSTOMER_ID" -e "$email" --action DELETE
 
 done < "./unmanaged_users.csv"
 ```
 
+### Results
+After running the script above, your "Conflicting Account Management" option will execute. For the setting shown above, "Replace conflicting unmanaged accounts with managed ones," the conflicting account is immediately renamed and the user will immediately be transitioned to the gtemp account. This will look like the screenshot below and follows the pattern [ORIGINAL_USERNAME]%[ORIGINAL_DOMAIN]@gtempaccount.com.
+
+During the next log-in, the user will experience [this](https://docs.cloud.google.com/architecture/identity/evicting-consumer-accounts#renaming_the_user_account) account selection option
+<img src="./images/unmanaged_drive.png" width="1000">
