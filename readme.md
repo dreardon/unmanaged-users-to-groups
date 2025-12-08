@@ -24,6 +24,13 @@ This is not an officially supported Google product
 
 <img src="./images/role.png" width="800">
 
+
+### Admin SDK API
+Ensure the [Admin SDK API](https://developers.google.com/workspace/admin/directory/v1/guides) is enabled in the project from where this will be executed.
+
+`gcloud services enable admin.googleapis.com --project $PROJECT_ID`
+<img src="./images/admin_sdk.png" width="800">
+
 ### Conflicting Account Management
 Inside of Google Admin, make sure the setting for conflicting accounts aligns with your expectations.
 <img src="./images/conflicting_account_options.png" width="1000">
